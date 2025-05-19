@@ -1,0 +1,25 @@
+services:
+  vl_service:
+    build:
+      context: . # Looks for Dockerfile in the current directory
+      args:
+        # You can set the backend at build time if needed,
+        # but it's often more flexible to set it at runtime via environment.
+        MODEL_BACKEND_ARG: huggingface # or "modelscope"
+        PIP_INDEX_URL_ARG: https://mirrors.ustc.edu.cn/pypi/simple/
+    image: vl-app:v0.1 # Tag image based on backend for clarity
+    container_name: vl_container
+    ports:
+      - "5000:5000" # Map host port 5000 to container port 5000
+    environment:
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://huggingface.co}
+      - PIP_INDEX_URL=${PIP_INDEX_URL:-https://pypi.org/simple}
+      - CURL_CA_BUNDLE=${CURL_CA_BUNDLE:-}
+    volumes:
+      - ./models_cache:/root/.cache
+    restart: unless-stopped
+
+networks:
+  default:
+    driver: bridge
+
