@@ -26,8 +26,8 @@ class ModelConfig:
   MAX_IMAGE_TILES: int = 12 # Default max_num for dynamic_preprocess
   DEFAULT_MAX_NEW_TOKENS: int = 1024
   # For InternVL prompt structure (adjust if your model uses different tokens)
-  SYSTEM_PROMPT_START: str = "<|system|>"
-  USER_PROMPT_START: str = "<|user|>"
+  SYSTEM_PROMPT_START: str = ""
+  USER_PROMPT_START: str = ""
   IMAGE_PLACEHOLDER: str = "<image>" # Placeholder to insert in prompt if image exists
 
 
@@ -260,13 +260,12 @@ def chat_completions_endpoint():
   # Format: <|system|>\n{system_prompt}\n<|user|>\n{user_prompt}\n<image>
   # Adjust this format if your specific InternVL model expects something different.
   prompt_parts = []
+  if pil_image:
+    prompt_parts.append(f"\n{model_config.IMAGE_PLACEHOLDER}") # Add image placeholder if image exists
   if system_prompt_content:
     prompt_parts.append(f"{model_config.SYSTEM_PROMPT_START}\n{system_prompt_content}")
 
   prompt_parts.append(f"{model_config.USER_PROMPT_START}\n{full_user_query}")
-
-  if pil_image:
-    prompt_parts.append(f"\n{model_config.IMAGE_PLACEHOLDER}") # Add image placeholder if image exists
 
   final_model_prompt = "\n".join(prompt_parts)
   app.logger.info(f"Constructed model prompt (first 100 chars): {final_model_prompt[:100]}...")
