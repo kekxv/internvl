@@ -1,1 +1,3 @@
-models_cache/
+/venv
+/.venv/
+/.idea/

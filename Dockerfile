@@ -4,7 +4,7 @@
 # Check NVIDIA NGC for available PyTorch versions and corresponding CUDA/cuDNN:
 # https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch
 # Example: PyTorch 2.1.0 with CUDA 11.8
-#FROM nvidia/pytorch:23.10-py3
+FROM nvidia/pytorch:23.10-py3
 # This image (23.10-py3) comes with:
 # Ubuntu 22.04, Python 3.10, PyTorch 2.1.0a0+47c3659, CUDA 12.2.1
 # If your requirements.txt specifies a different torch version with a specific CUDA (e.g., cu118),
@@ -12,7 +12,7 @@
 # Let's assume PyTorch from base image is fine, or requirements.txt will handle it.
 
 # Or for a CPU-only build (simpler, no NVIDIA drivers needed on host):
-FROM python:3.13-slim
+# FROM python:3.10-slim
 
 USER root
 
@@ -23,6 +23,8 @@ ENV PIP_NO_CACHE_DIR=off \
     PIP_DISABLE_PIP_VERSION_CHECK=on
 
 # Environment variables for your application
+ARG MODEL_BACKEND_ARG=huggingface
+ENV MODEL_BACKEND=${MODEL_BACKEND_ARG}
 ARG PIP_INDEX_URL_ARG=https://pypi.org/simple
 ENV PIP_INDEX_URL=${PIP_INDEX_URL_ARG}
 # Default, can be overridden at runtime
@@ -57,6 +59,10 @@ RUN pip install --upgrade pip && \
 # If modelscope is in requirements, it will be installed.
 
 # 6. Copy your application code into the image
+COPY config.py .
+COPY device_manager.py .
+COPY model_provider.py .
+COPY inference_engine.py .
 COPY app.py .
 
 # 7. Expose the port your Flask app runs on
