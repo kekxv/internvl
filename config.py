@@ -4,6 +4,7 @@ import sys
 
 # --- Global Constants ---
 MODEL_NAME = "Qwen/Qwen3-VL-4B-Instruct"
+IMAGE_GEN_MODEL_NAME = "Tongyi-MAI/Z-Image-Turbo"
 DEFAULT_OCR_PROMPT = (
   "Your task is to act as an OCR tool. Please extract all text from the provided image(s) "
   "and return it structured as a JSON object. If multiple distinct pieces of information are present "

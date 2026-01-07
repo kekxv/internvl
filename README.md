@@ -7,6 +7,7 @@ An image understanding service based on Flask, using Qwen-VL model for image ana
 ## 功能特点 | Features
 
 - 🤖 使用强大的 Qwen3-VL-4B-Instruct 模型 (Powered by Qwen3-VL-4B-Instruct model)
+- 🎨 支持 Z-Image-Turbo 文生图模型 (Support Z-Image-Turbo text-to-image model)
 - 支持从多个来源下载模型 (Support model downloads from multiple sources)
   - ModelScope
   - HuggingFace
@@ -24,6 +25,8 @@ An image understanding service based on Flask, using Qwen-VL model for image ana
   accelerate>=1.6.0
   Flask>=3.1.0
   modelscope>=1.25.0
+  diffusers (用于图像生成 | for image generation)
+  pillow>=11.2.1
   torch>=2.7.0
   transformers (最新版 | Latest version)
   ```
@@ -87,6 +90,73 @@ curl -s -X POST -H "Content-Type: application/json" \
     "prompt": "描述这些图片的内容"
 }' \
 http://127.0.0.1:5000/infer | jq -r
+```
+
+#### OpenAI 兼容聊天接口 | OpenAI Compatible Chat Endpoint
+
+- **URL**: `/v1/chat/completions`
+- **方法 | Method**: POST
+- **内容类型 | Content Type**: application/json
+
+请求体格式 | Request Body Format (兼容 OpenAI API):
+```json
+{
+    "model": "internvl",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "描述这张图片"},
+                {"type": "image_url", "image_url": {"url": "https://example.com/image.jpg"}}
+            ]
+        }
+    ]
+}
+```
+
+示例请求 | Example Request:
+```bash
+curl -s -X POST -H "Content-Type: application/json" \
+-d '{
+    "model": "internvl",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "What is in this image?"},
+                {"type": "image_url", "image_url": {"url": "https://example.com/image.jpg"}}
+            ]
+        }
+    ]
+}' \
+http://127.0.0.1:5000/v1/chat/completions | jq -r
+```
+
+#### OpenAI 兼容图像生成接口 | OpenAI Compatible Image Generation Endpoint
+
+- **URL**: `/v1/images/generations`
+- **方法 | Method**: POST
+- **内容类型 | Content Type**: application/json
+
+请求体格式 | Request Body Format (兼容 OpenAI DALL-E API):
+```json
+{
+    "prompt": "A beautiful sunset over mountains",
+    "n": 1,
+    "size": "1024x1024",
+    "model": "z-image-turbo"
+}
+```
+
+示例请求 | Example Request:
+```bash
+curl -X POST http://127.0.0.1:5000/v1/images/generations \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "A beautiful sunset over mountains",
+    "n": 1,
+    "size": "1024x1024"
+  }' | jq -r
 ```
 
 ## 错误处理 | Error Handling

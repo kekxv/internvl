@@ -11,4 +11,5 @@ safetensors==0.5.3
 sympy==1.14.0
 torch==2.7.0
 torchvision==0.22.0
+diffusers
 git+https://github.com/huggingface/transformers
